@@ -1,0 +1,102 @@
+QA Process Guidelines & Standards — Wave 2 (Client Wiki)
+Project: Zuum (Mar & Onda Teams)
+Status: Official Procedural Guide – v1
+Last Updated: January 2026
+
+
+1. Executive Summary — Why this process exists
+Zuum Wave 2 is evolving quickly, with multiple teams delivering in parallel and a growing set of integrations and business rules. In this kind of environment, quality cannot rely on “testing at the end” as a final checkpoint. That approach usually produces two undesirable outcomes: either releases slow down because testing becomes a bottleneck, or releases move forward with unclear risk because testing happens too late to influence design decisions. This guideline exists to remove that ambiguity by defining a single, standardized QA process that both the client and delivery teams can consult at any time.
+
+Our objective is not simply to execute tests, but to provide a predictable and measurable quality signal. For the client, that means being able to understand what was validated, what remains a known risk, and what confidence level we have in a release. For the delivery teams, it means consistent expectations, reduced rework, and a framework that scales without becoming fragile or difficult to maintain.
+
+We anchor this process on four pillars:
+
+Robustness means the same QA principles apply across releases and teams, so quality does not depend on individual preferences. Auditability means decisions are traceable: why a certain scope was chosen, what was tested, what evidence exists, and how risks were handled. Scalability means the process and the automation architecture can expand as the product grows without generating technical debt or a flaky test suite. Predictability means stakeholders receive a clear “confidence signal” based on agreed criteria, instead of subjective impressions.
+
+
+2. Methodology — What “Shift-left” means in Wave 2
+Shift-left is a practical operating model, not a buzzword. In Wave 2, it means QA participates before, during, and after development so that quality is built into the delivery flow instead of being evaluated only at the end. The reason is simple: the most expensive defects are those discovered late, when the context is lost, timelines are tight, and fixes become riskier. By shifting QA activities earlier, we reduce late surprises and replace reactive testing with proactive quality engineering.
+
+In concrete terms, shift-left changes the role of QA from “final validator” to “quality partner.” QA helps make requirements testable, identifies integration risks early, anticipates data and environment constraints, and designs scenarios in parallel with development. This also improves communication with the client because quality decisions become explicit: we can explain not only what we tested, but why we chose a certain scope and what confidence it provides.
+
+
+3. How QA works end-to-end — The lifecycle we follow
+To make the process predictable, we follow a consistent QA lifecycle that maps to the product lifecycle. The goal of this section is to clarify what happens at each stage and why it matters.
+
+3.1 Discovery and requirements (pre-development)
+Quality starts with clarity. Before development begins, QA reviews the story intent and acceptance criteria to ensure the requirements are testable and unambiguous. This is where many issues can be prevented: missing edge cases, unclear error handling expectations, hidden dependencies on integrations, permission rules that were not defined, or scenarios where the “happy path” is described but failure paths are not. Catching these gaps early avoids rework later and prevents situations where QA becomes a bottleneck due to requirement uncertainty.
+
+At this stage, QA also begins drafting the scenario inventory using BDD as a shared language. The purpose is not to “automate immediately,” but to align stakeholders around what outcomes matter. BDD provides a simple, client-consumable way to express expected behavior, and it becomes the reference point for coverage decisions.
+
+3.2 Implementation and continuous feedback (during development)
+While engineering is implementing, QA operates in parallel. This is where shift-left creates real value: rather than waiting for a feature to be “thrown over the wall,” QA supports testability and reduces late-stage friction. In practice, this includes aligning on stable identifiers/selectors for automation, clarifying data prerequisites, and validating assumptions about integrations and environment behavior as early as possible.
+
+This phase is critical because it prevents the “ping-pong effect” where QA discovers late issues, sends the ticket back, and the team loses time recontextualizing. Continuous feedback also improves automation success because reliable E2E tests depend on stable interfaces, deterministic setup, and consistent signals for debugging.
+
+3.3 Validation and confidence signaling (post-development)
+Once a feature is ready for validation, QA executes the agreed strategy. New or volatile features often require more exploratory/manual scrutiny to uncover unexpected behavior and confirm that the end-user experience matches the intent. In parallel, we rely on automation as a regression safety net—protecting critical flows that must remain stable as new work is introduced.
+
+The most important outcome of this stage is not only “pass/fail,” but a professional confidence signal. We provide a structured recommendation (Go / Go with risk / No-Go) that reflects the executed scope, defect severity, and known limitations (for example: environment constraints or accepted risks). This approach is valuable for the client because it makes release decisions transparent: the client understands what confidence is based on evidence, and where risk remains if a decision is made to proceed.
+
+
+
+
+
+
+
+4. Ownership boundaries — Why unit tests are Dev-owned and E2E is QA-owned
+A recurring source of confusion in many projects is the overlap between unit testing and end-to-end validation. We explicitly separate responsibilities to keep delivery efficient and PRs reviewable.
+
+Unit tests are owned by Development because they validate internal logic close to the code, they run fast, and they are part of daily engineering workflow. Their purpose is to ensure that components behave correctly in isolation, which prevents basic logic regressions and supports safe refactoring.
+
+End-to-end (E2E) tests are owned by QA because they validate user journeys across UI, APIs, and integrations. E2E is where we confirm that the “system works as a system,” not just as individual parts. Keeping E2E in a dedicated QA repository is a strategic decision: it avoids coupling application code changes to automation delivery, prevents application PRs from becoming excessively large, and allows QA automation to evolve at its own pace without interfering with engineering productivity.
+
+5. QA Gates — Definition of Ready (DoR) and Definition of Done (DoD)
+To maintain a predictable workflow, we use two gates that make expectations explicit and reduce wasted cycles.
+
+Definition of Ready exists because QA cannot be efficient when requirements are unclear, environments are not stable, or test data is undefined. If a ticket enters QA prematurely, the team loses time diagnosing “test failures” that are actually deployment issues, missing permissions, or unclear acceptance criteria. DoR prevents this by establishing the minimum conditions required for meaningful QA validation.
+
+Definition of Done exists to ensure that “tested” has a consistent meaning. A ticket is not truly done when tests are simply executed; it is done when results are understood, critical issues are resolved or explicitly accepted, and evidence is recorded in a consultable way. This is particularly important for client transparency and auditability: stakeholders can always trace what was validated and how the final decision was made.
+
+6. Defect management — Why severity matters and how it supports decisions
+Defects are categorized by severity to create a shared language for prioritization. Severity is about impact: how strongly the issue affects core flows, data integrity, security, or user experience. This model supports predictable decisions and avoids subjective discussions. A critical defect is a release blocker not because “QA says so,” but because the business risk is high and the cost of shipping is unacceptable.
+
+Our defect workflow focuses on clarity and speed. Each defect is documented with reproducible steps, evidence, expected vs actual behavior, and impact. This reduces time-to-triage and prevents back-and-forth. For the client, severity provides a clean view of release risk: the question becomes “What is the impact and what decision do we want to make?” rather than “How many bugs exist?”
+
+7. Automation strategy (Playwright) — How we build regression confidence that scales
+Automation in Wave 2 is designed as a regression safety net. Its purpose is to ensure that as we add new functionality, we do not break existing high-value flows. This is especially important for live products, where regressions translate directly into user impact and support load.
+
+We enforce reliability standards because automation is only valuable if it is trustworthy. Flaky tests damage confidence and slow teams down. For that reason, tests must be independent (no hidden dependencies), reproducible (same result in stable conditions), and actionable (failures produce clear evidence and logs).
+
+7.1 Framework structure — Why our automation architecture is scalable
+To prevent the automation suite from turning into a flat collection of scripts, we structure it by business domains (for example: Shipment, Pricing, User). This design mirrors how the product is understood by stakeholders and makes the suite easier to navigate and extend.
+
+
+
+
+Within each domain, we separate concerns:
+Pages contain UI mappings and selectors, keeping the interface layer isolated and easy to maintain when UI changes happen. Flows represent reusable business operations that orchestrate steps in a consistent way. Assertions centralize expected outcomes, so validations remain consistent and readable. Fixtures and data factories provide controlled test data patterns, reducing duplication and preventing environment pollution. Finally, tests (specs) remain thin; they describe “what” is being validated while relying on flows and assertions for “how.”
+
+This architecture is what enables scalability: new features can be added without duplicating logic across many test files, and changes in UI or data patterns can be handled centrally rather than through scattered updates.
+
+7.2 BDD and automation mapping — How scenarios translate into coverage
+BDD is the shared language for expressing behavior and acceptance criteria. It is consultable by the client and becomes the reference for scope and coverage decisions. However, automation is implemented in Playwright specs using domain flows to keep execution reliable and maintainable.
+
+Not every BDD scenario is automated immediately. We promote scenarios to automated regression when they are stable, deterministic, and provide clear ROI. This prevents the regression suite from becoming noisy or brittle and ensures that automation remains an accurate confidence signal.
+
+
+8. Reporting and client transparency — How we keep visibility simple and honest
+Our reporting model is designed to be transparent without overwhelming stakeholders. The client should never have to guess the state of quality, but also should not be forced to parse raw technical logs to understand risk.
+
+
+
+
+We provide two layers of visibility:
+An executive summary communicates the confidence signal, what scope was validated, the key issues and impact, and the next actions with ownership. For auditability and deep dives, detailed documentation is stored in Confluence, including BDD scenarios, evidence, and known limitations (such as environment constraints or accepted risks).
+
+To avoid confusion, we also clarify that automation code lives in the QA GitHub repository, while documentation and evidence live in Confluence.
+
+9. Git workflow standards — Why branch and commit conventions matter
+Consistent Git standards protect maintainability and improve collaboration. Clear branch naming makes it easy to understand intent and track work by domain or ticket. Conventional commits improve traceability by describing what changed and why, which is valuable for reviews, audits, and future maintenance.
+
+We keep PRs small and focused to reduce review time and lower risk. Each PR should have a single primary intent (feature, refactor, docs, fix), include evidence of validation, and keep the repository history clean and easy to navigate.
