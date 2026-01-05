@@ -1,5 +1,63 @@
 # Fluxo de Trabalho QA - Zuum Wave 2
 
+## 📊 Visão Geral - Fluxo Completo do Processo QA
+
+```mermaid
+flowchart TB
+    Start([Início: Story/Feature]) --> Discovery[🔍 Discovery & Requirements<br/>Pré-Desenvolvimento<br/>BDD Scenarios]
+    
+    Discovery --> DoR{⚡ Definition of Ready<br/>DoR}
+    DoR -->|❌ Não atende| Block1[🔴 Bloqueio<br/>Ajustes necessários]
+    Block1 --> Discovery
+    
+    DoR -->|✅ Atende| Implementation[⚙️ Implementation<br/>Durante Desenvolvimento<br/>QA em Paralelo]
+    
+    Implementation --> Validation[✅ Validation<br/>Pós-Desenvolvimento<br/>Manual + E2E Automation]
+    
+    Validation --> Defects{🐛 Defeitos<br/>Identificados?}
+    Defects -->|Sim| Severity[Classificação por Severidade]
+    Severity --> Decision{Decisão}
+    Decision -->|Corrigir| Implementation
+    Decision -->|Aceitar Risco| DoD
+    
+    Defects -->|Não| DoD{⚡ Definition of Done<br/>DoD}
+    DoD -->|❌ Não atende| Block2[🔴 Bloqueio<br/>Correções necessárias]
+    Block2 --> Implementation
+    
+    DoD -->|✅ Atende| Confidence[📊 Confidence Signal<br/>Go / Go with Risk / No-Go]
+    
+    Confidence --> Reporting[📈 Reporting<br/>Executive Summary + Confluence]
+    Reporting --> Release{🚀 Release Decision}
+    Release -->|Aprovado| End([✅ Release])
+    Release -->|Rejeitado| Implementation
+    
+    subgraph Automation[🤖 Automação E2E]
+        BDD[BDD Scenarios] --> Playwright[Playwright Specs]
+        Playwright --> Regression[Regression Safety Net]
+    end
+    
+    Validation -.-> Automation
+    
+    style Start fill:#667eea,stroke:#764ba2,stroke-width:3px,color:#fff
+    style Discovery fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style Implementation fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style Validation fill:#30e8bf,stroke:#ff8235,stroke-width:2px,color:#fff
+    style DoR fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style DoD fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style Confidence fill:#a8edea,stroke:#fed6e3,stroke-width:2px,color:#000
+    style Reporting fill:#d299c2,stroke:#fef9d7,stroke-width:2px,color:#000
+    style Release fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
+    style End fill:#84fab0,stroke:#8fd3f4,stroke-width:3px,color:#000
+    style Block1 fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style Block2 fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style Automation fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style Defects fill:#ffa726,stroke:#fb8c00,stroke-width:2px,color:#fff
+    style Severity fill:#ffa726,stroke:#fb8c00,stroke-width:2px,color:#fff
+    style Decision fill:#ffa726,stroke:#fb8c00,stroke-width:2px,color:#fff
+```
+
+---
+
 ## 1. Ciclo de Vida Principal do QA (Shift-Left)
 
 ```mermaid
@@ -36,12 +94,16 @@ flowchart TD
     I --> D
     H --> J[Fim: Release]
     
-    style B fill:#e1f5ff
-    style D fill:#fff4e1
-    style E fill:#e8f5e9
-    style C fill:#fff9c4
-    style F fill:#fff9c4
-    style G fill:#f3e5f5
+    style B fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style D fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style E fill:#30e8bf,stroke:#ff8235,stroke-width:2px,color:#fff
+    style C fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style F fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style G fill:#a8edea,stroke:#fed6e3,stroke-width:2px,color:#000
+    style J fill:#84fab0,stroke:#8fd3f4,stroke-width:3px,color:#000
+    style C1 fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style F1 fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style A fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
 ```
 
 ## 2. Gates: Definition of Ready (DoR) e Definition of Done (DoD)
@@ -59,12 +121,15 @@ flowchart LR
     H --> E
     G --> I[Release]
     
-    style B fill:#ffeb3b
-    style F fill:#ffeb3b
-    style C fill:#4caf50
-    style G fill:#4caf50
-    style D fill:#f44336
-    style H fill:#f44336
+    style B fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style F fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style C fill:#84fab0,stroke:#8fd3f4,stroke-width:2px,color:#000
+    style G fill:#84fab0,stroke:#8fd3f4,stroke-width:2px,color:#000
+    style D fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style H fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style A fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style E fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style I fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
 ```
 
 ## 3. Gerenciamento de Defeitos
@@ -98,10 +163,15 @@ flowchart TD
     N -->|Não| K
     L --> O
     
-    style E fill:#f44336
-    style F fill:#ff9800
-    style G fill:#ffeb3b
-    style H fill:#4caf50
+    style E fill:#ff6b6b,stroke:#ee5a6f,stroke-width:2px,color:#fff
+    style F fill:#ffa726,stroke:#fb8c00,stroke-width:2px,color:#fff
+    style G fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style H fill:#84fab0,stroke:#8fd3f4,stroke-width:2px,color:#000
+    style A fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style B fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style C fill:#a8edea,stroke:#fed6e3,stroke-width:2px,color:#000
+    style I fill:#d299c2,stroke:#fef9d7,stroke-width:2px,color:#000
+    style O fill:#84fab0,stroke:#8fd3f4,stroke-width:2px,color:#000
 ```
 
 ## 4. Estrutura de Automação (Playwright)
@@ -147,11 +217,18 @@ graph TB
     
     I --> L
     
-    style A fill:#e1f5ff
-    style I fill:#fff4e1
-    style J fill:#e8f5e9
-    style K fill:#f3e5f5
-    style L fill:#f3e5f5
+    style A fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style I fill:#30e8bf,stroke:#ff8235,stroke-width:2px,color:#fff
+    style J fill:#84fab0,stroke:#8fd3f4,stroke-width:2px,color:#000
+    style K fill:#d299c2,stroke:#fef9d7,stroke-width:2px,color:#000
+    style L fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style B fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style C fill:#a8edea,stroke:#fed6e3,stroke-width:2px,color:#000
+    style D fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
+    style E fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
+    style F fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
+    style G fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
+    style H fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
 ```
 
 ## 5. Fluxo de Reporting e Transparência
@@ -187,10 +264,16 @@ flowchart TD
         J[Confluence<br/>Documentação e evidências]
     end
     
-    style E fill:#e1f5ff
-    style F fill:#fff4e1
-    style G fill:#e8f5e9
-    style H fill:#f3e5f5
+    style E fill:#d299c2,stroke:#fef9d7,stroke-width:2px,color:#000
+    style F fill:#a8edea,stroke:#fed6e3,stroke-width:2px,color:#000
+    style G fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
+    style H fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style A fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style B fill:#30e8bf,stroke:#ff8235,stroke-width:2px,color:#fff
+    style C fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style D fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style I fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style J fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
 ```
 
 ## 6. Git Workflow Standards
@@ -220,10 +303,14 @@ flowchart LR
     G -->|Sim| H[Merge]
     H --> I[Main/Master]
     
-    style B fill:#e1f5ff
-    style E fill:#fff4e1
-    style F fill:#ffeb3b
-    style H fill:#4caf50
+    style B fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style E fill:#a8edea,stroke:#fed6e3,stroke-width:2px,color:#000
+    style F fill:#f6d365,stroke:#fda085,stroke-width:2px,color:#000
+    style H fill:#84fab0,stroke:#8fd3f4,stroke-width:2px,color:#000
+    style A fill:#667eea,stroke:#764ba2,stroke-width:2px,color:#fff
+    style C fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style D fill:#30e8bf,stroke:#ff8235,stroke-width:2px,color:#fff
+    style I fill:#89f7fe,stroke:#66a6ff,stroke-width:2px,color:#000
 ```
 
 ## 7. Visão Geral: Os 4 Pilares
@@ -252,6 +339,8 @@ mindmap
       Baseado em evidências
 ```
 
+**Nota**: O diagrama mindmap acima representa os 4 pilares fundamentais que sustentam todo o processo QA. Cada pilar é essencial para garantir qualidade, transparência e escalabilidade.
+
 ## 8. Ownership Boundaries
 
 ```mermaid
@@ -277,21 +366,25 @@ graph LR
     C[Separação de Responsabilidades] --> A
     C --> B
     
-    style A fill:#e1f5ff
-    style B fill:#fff4e1
-    style C fill:#f3e5f5
+    style A fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    style B fill:#fa709a,stroke:#fee140,stroke-width:2px,color:#fff
+    style C fill:#d299c2,stroke:#fef9d7,stroke-width:2px,color:#000
 ```
 
 ---
 
 ## Legenda de Cores
 
-- 🔵 **Azul claro**: Fases de descoberta e planejamento
-- 🟡 **Amarelo**: Gates e pontos de decisão
-- 🟢 **Verde**: Validação e conclusão
-- 🟣 **Roxo**: Ownership e responsabilidades
-- 🔴 **Vermelho**: Bloqueios e riscos críticos
-- 🟠 **Laranja**: Riscos médios/altos
+- 🔵 **Azul Índigo/Roxo** (`#667eea`): Início/Entrada do processo
+- 🔵 **Azul Claro** (`#4facfe`): Fases de descoberta, planejamento e BDD
+- 🌸 **Rosa/Coral** (`#fa709a`): Desenvolvimento, implementação e E2E Tests
+- 🟢 **Verde/Água** (`#30e8bf`): Validação e automação
+- 🟡 **Amarelo/Dourado** (`#f6d365`): Gates (DoR/DoD) e pontos de decisão
+- 🟢 **Verde Claro** (`#84fab0`): Sucesso, conclusão e release
+- 🟣 **Roxo/Rosa** (`#d299c2`): Ownership, responsabilidades e reporting
+- 🔴 **Vermelho** (`#ff6b6b`): Bloqueios e riscos críticos
+- 🟠 **Laranja** (`#ffa726`): Riscos médios/altos e defeitos
+- 💙 **Azul Céu** (`#89f7fe`): Processos neutros e componentes técnicos
 
 ---
 
